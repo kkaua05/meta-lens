@@ -5,6 +5,7 @@ import { SeoSection } from "./seo-section";
 import { SocialSection } from "./social-section";
 import { StructureSection } from "./structure-section";
 import { ImagesSection } from "./images-section";
+import { LinksSection } from "./links-section";
 import { TechnicalSection } from "./technical-section";
 
 interface AnalysisResultProps {
@@ -25,6 +26,7 @@ export function AnalysisResult({ result }: AnalysisResultProps) {
         <SocialSection social={result.social} />
         <StructureSection headings={result.headings} />
         <ImagesSection images={result.images} />
+        <LinksSection links={result.links} />
         <TechnicalSection technical={result.technical} />
       </div>
     </div>
