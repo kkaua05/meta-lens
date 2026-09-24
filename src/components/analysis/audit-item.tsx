@@ -1,7 +1,7 @@
-import { CheckIcon, XIcon, MinusIcon } from "lucide-react";
+import { CheckIcon, XIcon, MinusIcon, InfoIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type AuditStatus = "pass" | "fail" | "warn";
+export type AuditStatus = "pass" | "fail" | "warn" | "info";
 
 interface AuditItemProps {
   label: string;
@@ -21,6 +21,10 @@ const statusStyles: Record<AuditStatus, { icon: React.ReactNode; className: stri
   warn: {
     icon: <MinusIcon className="size-4" />,
     className: "text-amber-600 dark:text-amber-400",
+  },
+  info: {
+    icon: <InfoIcon className="size-4" />,
+    className: "text-muted-foreground",
   },
 };
 

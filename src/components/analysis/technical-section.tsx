@@ -13,6 +13,13 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/** Thresholds loosely follow common web performance guidance for HTML weight. */
+function htmlSizeStatus(bytes: number): "pass" | "warn" | "fail" {
+  if (bytes < 150 * 1024) return "pass";
+  if (bytes < 500 * 1024) return "warn";
+  return "fail";
+}
+
 /** Technical signals: HTTPS, favicon, charset, robots, structured data, sitemap. */
 export function TechnicalSection({ technical }: TechnicalSectionProps) {
   return (
@@ -57,7 +64,7 @@ export function TechnicalSection({ technical }: TechnicalSectionProps) {
       />
       <AuditItem
         label="Tamanho do HTML"
-        status="warn"
+        status={htmlSizeStatus(technical.htmlSize)}
         detail={formatBytes(technical.htmlSize)}
       />
       <AuditItem

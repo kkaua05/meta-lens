@@ -36,7 +36,7 @@ export function StructureSection({ headings }: StructureSectionProps) {
       />
       <AuditItem
         label="H4–H6"
-        status="warn"
+        status="info"
         detail={`${headings.h4Count + headings.h5Count + headings.h6Count} título(s) de nível 4 a 6.`}
       />
     </AuditSection>
