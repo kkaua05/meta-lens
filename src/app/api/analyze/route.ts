@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { analyzeRequestSchema } from "@/schemas/analyze";
 import { normalizeUrl } from "@/lib/urls";
 import { validateUrlSecurity } from "@/lib/security/url";
-import { fetchPage, FetchError } from "@/lib/analyzer/fetch-page";
+import { fetchPage, FetchError, checkResourceExists } from "@/lib/analyzer/fetch-page";
 import { parseHtml } from "@/lib/analyzer/parse-html";
 import { computeScore } from "@/lib/score";
 import type { SeoAnalysis, WebsiteAnalysis } from "@/types/analysis";
@@ -172,6 +172,18 @@ export async function POST(request: Request) {
   }
 
   const { metadata, social, headings, images, links, technical } = analysis;
+
+  // Fallback favicon check: many sites rely on the browser default
+  // `/favicon.ico` instead of declaring an explicit <link rel="icon">.
+  // Best-effort — never blocks or fails the analysis.
+  if (!metadata.hasFavicon) {
+    const faviconUrl = new URL("/favicon.ico", result.finalUrl).toString();
+    if (await checkResourceExists(faviconUrl)) {
+      metadata.hasFavicon = true;
+      metadata.faviconUrl = faviconUrl;
+      technical.hasFavicon = true;
+    }
+  }
 
   const seo: SeoAnalysis = {
     hasTitle: metadata.title.length > 0,

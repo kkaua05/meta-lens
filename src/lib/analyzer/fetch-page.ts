@@ -148,6 +148,7 @@ function requestWithPinnedDns(
   ip: string,
   timeoutMs: number,
   maxSizeBytes: number,
+  method: "GET" | "HEAD" = "GET",
 ): Promise<{
   statusCode: number;
   headers: http.IncomingHttpHeaders;
@@ -164,7 +165,7 @@ function requestWithPinnedDns(
         hostname: url.hostname,
         port,
         path: `${url.pathname}${url.search}`,
-        method: "GET",
+        method,
         headers: {
           Host: url.host,
           "User-Agent": USER_AGENT,
@@ -327,5 +328,38 @@ export async function fetchPage(
       size: body.length,
       responseTimeMs,
     };
+  }
+}
+
+/**
+ * Checks whether a resource exists at the given URL by issuing a lightweight
+ * `HEAD` request through the same SSRF-protected, DNS-pinned path used by
+ * `fetchPage`. Used for the `/favicon.ico` fallback check: many sites rely on
+ * the browser default instead of declaring an explicit `<link rel="icon">`.
+ *
+ * Any failure (invalid/private URL, DNS error, timeout, non-2xx status) is
+ * treated as "does not exist" — this is a best-effort enhancement and must
+ * never fail or slow down the main analysis.
+ */
+export async function checkResourceExists(
+  url: string,
+  timeoutMs = 4000,
+): Promise<boolean> {
+  try {
+    const validation = validateUrlSecurity(url);
+    if (!validation.ok) return false;
+
+    const parsed = new URL(url);
+    const ip = await resolveAndValidate(parsed.hostname.toLowerCase());
+    const { statusCode } = await requestWithPinnedDns(
+      parsed,
+      ip,
+      timeoutMs,
+      1024,
+      "HEAD",
+    );
+    return statusCode >= 200 && statusCode < 300;
+  } catch {
+    return false;
   }
 }

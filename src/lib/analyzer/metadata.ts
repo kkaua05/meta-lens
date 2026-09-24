@@ -20,7 +20,10 @@ export function parseMetadata(
   const generator = getMetaContent($, "generator");
   const charset = $("meta[charset]").attr("charset")?.trim() ?? "";
 
-  // Favicon detection: explicit <link rel="icon"> or default /favicon.ico.
+  // Favicon detection: explicit <link rel="icon"> only. The default
+  // `/favicon.ico` fallback (for sites that don't declare a <link>) is
+  // checked separately by the caller via `checkResourceExists`, since it
+  // requires a network request and this parser is synchronous/pure.
   const faviconLink = $('link[rel~="icon"]').first().attr("href");
   const hasFavicon = faviconLink !== undefined;
   let faviconUrl = "";
