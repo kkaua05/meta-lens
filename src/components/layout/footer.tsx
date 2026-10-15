@@ -1,14 +1,27 @@
+import { CodeXmlIcon } from "lucide-react";
+
+const REPO_URL = "https://github.com/kkaua05/meta-lens";
+
 /** Site footer. */
 export function Footer() {
   return (
-    <footer className="w-full border-t py-6">
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-1 px-4 text-center text-sm text-muted-foreground">
-        <p>
-          MetaLens — analisador de metadados e SEO para sites.
-        </p>
-        <p className="text-xs">
-          A pontuação é estimada e transparente, não é a nota oficial do Google.
-        </p>
+    <footer className="w-full border-t border-border/60 py-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left">
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-foreground">MetaLens</p>
+          <p className="text-xs text-muted-foreground">
+            A pontuação é estimada e transparente — não é a nota oficial do Google.
+          </p>
+        </div>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <CodeXmlIcon className="size-3.5" />
+          Código-fonte no GitHub
+        </a>
       </div>
     </footer>
   );
