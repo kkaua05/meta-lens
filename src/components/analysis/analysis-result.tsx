@@ -1,4 +1,6 @@
 import type { WebsiteAnalysis } from "@/types/analysis";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { GeneralOverview } from "./general-overview";
 import { ScoreCard } from "./score-card";
 import { SeoSection } from "./seo-section";
@@ -15,13 +17,21 @@ interface AnalysisResultProps {
 /** Full analysis result layout: score + overview + detailed sections. */
 export function AnalysisResult({ result }: AnalysisResultProps) {
   return (
-    <div className="mt-8 grid w-full gap-6">
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <ScoreCard score={result.score} />
-        <GeneralOverview request={result.request} />
-      </div>
+    <div className="mt-10 grid w-full gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <Card>
+        <CardContent className="flex flex-col items-center gap-6 lg:flex-row lg:items-stretch">
+          <div className="flex shrink-0 items-center justify-center lg:pr-6">
+            <ScoreCard score={result.score} />
+          </div>
+          <Separator orientation="horizontal" className="lg:hidden" />
+          <Separator orientation="vertical" className="hidden self-stretch lg:block" />
+          <div className="flex w-full items-center lg:pl-6">
+            <GeneralOverview request={result.request} />
+          </div>
+        </CardContent>
+      </Card>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <SeoSection metadata={result.metadata} seo={result.seo} />
         <SocialSection social={result.social} />
         <StructureSection headings={result.headings} />

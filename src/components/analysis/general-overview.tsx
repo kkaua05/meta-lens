@@ -1,6 +1,5 @@
 import { GlobeIcon, ClockIcon, LinkIcon } from "lucide-react";
 import type { RequestInfo } from "@/types/analysis";
-import { Card, CardContent } from "@/components/ui/card";
 
 interface GeneralOverviewProps {
   request: RequestInfo;
@@ -34,20 +33,21 @@ export function GeneralOverview({ request }: GeneralOverviewProps) {
   ];
 
   return (
-    <Card>
-      <CardContent className="space-y-3">
-        {rows.map((row) => (
-          <div key={row.label} className="flex items-start gap-2.5">
-            <span className="mt-0.5 shrink-0 text-muted-foreground">
-              {row.icon}
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{row.label}</p>
-              <p className="break-all text-sm font-medium">{row.value}</p>
-            </div>
+    <div className="grid w-full gap-3 sm:grid-cols-3">
+      {rows.map((row) => (
+        <div
+          key={row.label}
+          className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-background/60 p-3"
+        >
+          <span className="mt-0.5 shrink-0 text-muted-foreground">
+            {row.icon}
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{row.label}</p>
+            <p className="break-all text-sm font-medium">{row.value}</p>
           </div>
-        ))}
-      </CardContent>
-    </Card>
+        </div>
+      ))}
+    </div>
   );
 }
