@@ -18,6 +18,8 @@ interface AnalyzerFormProps {
   onLoadingChange: (loading: boolean) => void;
 }
 
+const EXAMPLE_URLS = ["wikipedia.org", "github.com", "nextjs.org"];
+
 export function AnalyzerForm({
   onResult,
   onError,
@@ -28,11 +30,16 @@ export function AnalyzerForm({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(analyzeRequestSchema),
     defaultValues: { url: "" },
   });
+
+  function fillExample(url: string) {
+    setValue("url", url, { shouldValidate: true });
+  }
 
   async function onSubmit(values: FormValues) {
     setLoading(true);
@@ -61,38 +68,58 @@ export function AnalyzerForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="flex w-full flex-col gap-3 sm:flex-row sm:items-start"
-      noValidate
-    >
-      <div className="flex-1">
-        <Input
-          type="url"
-          placeholder="https://exemplo.com"
-          aria-label="URL do site"
-          aria-invalid={!!errors.url}
-          disabled={loading}
-          className={cn("h-11 text-base", errors.url && "border-destructive")}
-          {...register("url")}
-        />
-        {errors.url && (
-          <p className="mt-1.5 text-sm text-destructive">{errors.url.message}</p>
-        )}
-      </div>
-      <Button
-        type="submit"
-        size="lg"
-        disabled={loading}
-        className="h-11 gap-2 px-5"
+    <div className="flex w-full flex-col gap-3">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex w-full flex-col gap-3 sm:flex-row sm:items-start"
+        noValidate
       >
-        {loading ? (
-          <Loader2Icon className="size-4 animate-spin" />
-        ) : (
-          <SearchIcon className="size-4" />
-        )}
-        {loading ? "Analisando…" : "Analisar"}
-      </Button>
-    </form>
+        <div className="flex-1">
+          <Input
+            type="url"
+            placeholder="https://exemplo.com"
+            aria-label="URL do site"
+            aria-invalid={!!errors.url}
+            disabled={loading}
+            className={cn(
+              "h-12 text-base shadow-sm",
+              errors.url && "border-destructive",
+            )}
+            {...register("url")}
+          />
+          {errors.url && (
+            <p className="mt-1.5 text-sm text-destructive">{errors.url.message}</p>
+          )}
+        </div>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={loading}
+          className="h-12 gap-2 px-6 shadow-sm"
+        >
+          {loading ? (
+            <Loader2Icon className="size-4 animate-spin" />
+          ) : (
+            <SearchIcon className="size-4" />
+          )}
+          {loading ? "Analisando…" : "Analisar"}
+        </Button>
+      </form>
+
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Experimente:</span>
+        {EXAMPLE_URLS.map((url) => (
+          <button
+            key={url}
+            type="button"
+            disabled={loading}
+            onClick={() => fillExample(url)}
+            className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+          >
+            {url}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
