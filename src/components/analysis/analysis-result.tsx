@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { GeneralOverview } from "./general-overview";
 import { ScoreCard } from "./score-card";
+import { SocialPreview } from "./social-preview";
 import { SeoSection } from "./seo-section";
 import { SocialSection } from "./social-section";
 import { StructureSection } from "./structure-section";
@@ -30,6 +31,8 @@ export function AnalysisResult({ result }: AnalysisResultProps) {
           </div>
         </CardContent>
       </Card>
+
+      <SocialPreview metadata={result.metadata} social={result.social} request={result.request} />
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <SeoSection metadata={result.metadata} seo={result.seo} />
