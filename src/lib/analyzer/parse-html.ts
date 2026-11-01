@@ -64,7 +64,7 @@ export function parseHtml(
   const $ = cheerio.load(html);
 
   const metadata = parseMetadata($, finalUrl);
-  const social = parseSocialMetadata($);
+  const social = parseSocialMetadata($, finalUrl);
   const headings = parseHeadings($);
   const images = parseImages($);
   const links = parseLinks($, finalUrl);

@@ -54,18 +54,34 @@ export function parseMetadata(
 
 /**
  * Parses social media metadata (Open Graph and Twitter Cards).
+ *
+ * `og:image`/`twitter:image` (and `og:url`) are resolved against `finalUrl`:
+ * the spec allows relative URLs there, and a relative image URL would be
+ * unusable as-is (e.g. rendered as an `<img>` in a preview).
  */
-export function parseSocialMetadata($: cheerio.CheerioAPI): SocialMetadata {
+export function parseSocialMetadata(
+  $: cheerio.CheerioAPI,
+  finalUrl: string,
+): SocialMetadata {
+  function resolve(value: string): string {
+    if (!value) return "";
+    try {
+      return new URL(value, finalUrl).toString();
+    } catch {
+      return value;
+    }
+  }
+
   return {
     ogTitle: getMetaContent($, "og:title"),
     ogDescription: getMetaContent($, "og:description"),
-    ogImage: getMetaContent($, "og:image"),
+    ogImage: resolve(getMetaContent($, "og:image")),
     ogType: getMetaContent($, "og:type"),
-    ogUrl: getMetaContent($, "og:url"),
+    ogUrl: resolve(getMetaContent($, "og:url")),
     ogSiteName: getMetaContent($, "og:site_name"),
     twitterCard: getMetaContent($, "twitter:card"),
     twitterTitle: getMetaContent($, "twitter:title"),
     twitterDescription: getMetaContent($, "twitter:description"),
-    twitterImage: getMetaContent($, "twitter:image"),
+    twitterImage: resolve(getMetaContent($, "twitter:image")),
   };
 }

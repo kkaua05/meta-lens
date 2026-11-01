@@ -50,6 +50,20 @@ describe("parseHtml", () => {
     expect(social.twitterCard).toBe("summary");
   });
 
+  it("resolves relative og:image/twitter:image URLs against finalUrl", () => {
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta property="og:image" content="/assets/og.png" />
+  <meta name="twitter:image" content="../img/twitter.png" />
+</head>
+<body></body>
+</html>`;
+    const { social } = parseHtml(html, "https://example.com/blog/post", 100, 10);
+    expect(social.ogImage).toBe("https://example.com/assets/og.png");
+    expect(social.twitterImage).toBe("https://example.com/img/twitter.png");
+  });
+
   it("parses headings correctly", () => {
     const { headings } = parseHtml(FULL_HTML, "https://example.com/", 1000, 150);
     expect(headings.h1Count).toBe(1);
