@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,10 +18,40 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = `${siteName} — Analisador de Metadados e SEO`;
+
 export const metadata: Metadata = {
-  title: "MetaLens — Analisador de Metadados e SEO",
-  description:
-    "Analise metadados, SEO, acessibilidade e sinais técnicos de qualquer site com uma pontuação transparente.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: `%s — ${siteName}`,
+  },
+  description: siteDescription,
+  keywords: [
+    "SEO",
+    "metadados",
+    "analisador de SEO",
+    "Open Graph",
+    "meta tags",
+    "acessibilidade web",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: siteUrl,
+    siteName,
+    title,
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
