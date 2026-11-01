@@ -33,7 +33,7 @@ export function GeneralOverview({ request }: GeneralOverviewProps) {
   ];
 
   return (
-    <div className="grid w-full gap-3 sm:grid-cols-3">
+    <div className="grid w-full gap-3 md:grid-cols-3">
       {rows.map((row) => (
         <div
           key={row.label}

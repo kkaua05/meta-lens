@@ -62,11 +62,11 @@ export function SocialPreview({ metadata, social, request }: SocialPreviewProps)
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-5 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <p className="mb-2 text-xs font-medium text-muted-foreground">Card social (Open Graph)</p>
           <div className="overflow-hidden rounded-xl border border-border/60">
             <PreviewImage src={cardImage} alt="" />
-            <div className="space-y-1 border-t border-border/60 bg-background/60 p-3">
+            <div className="min-w-0 space-y-1 border-t border-border/60 bg-background/60 p-3">
               <p className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
                 {hostname}
               </p>
@@ -78,14 +78,16 @@ export function SocialPreview({ metadata, social, request }: SocialPreviewProps)
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <p className="mb-2 text-xs font-medium text-muted-foreground">Resultado de busca (Google)</p>
-          <div className="rounded-xl border border-border/60 p-4">
+          <div className="min-w-0 rounded-xl border border-border/60 p-4">
             <div className="mb-1 flex items-center gap-2">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted">
                 <SearchIcon className="size-3 text-muted-foreground" />
               </span>
-              <span className="truncate text-xs text-muted-foreground">{request.finalUrl}</span>
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {request.finalUrl}
+              </span>
             </div>
             <p className="truncate text-lg text-[#1a0dab] dark:text-[#8ab4f8]">{serpTitle}</p>
             <p className="line-clamp-2 text-sm text-muted-foreground">{serpDescription}</p>
