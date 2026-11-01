@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises";
 import http from "node:http";
 import https from "node:https";
 import { validateResolvedAddresses, validateUrlSecurity } from "@/lib/security/url";
+import { decodeHtml } from "./charset";
 
 /**
  * Safe fetching utilities.
@@ -318,7 +319,7 @@ export async function fetchPage(
       );
     }
 
-    const html = body.toString("utf-8");
+    const html = decodeHtml(body, contentType);
     const responseTimeMs = Date.now() - startedAt;
 
     return {
