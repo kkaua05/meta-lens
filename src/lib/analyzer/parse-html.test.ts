@@ -42,6 +42,19 @@ describe("parseHtml", () => {
     expect(metadata.faviconUrl).toBe("https://example.com/favicon.ico");
   });
 
+  it("detects charset declared via the legacy <meta http-equiv=Content-Type> form", () => {
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+  <title>Legado</title>
+</head>
+<body></body>
+</html>`;
+    const { metadata } = parseHtml(html, "https://example.com/", 100, 10);
+    expect(metadata.charset).toBe("iso-8859-1");
+  });
+
   it("parses social metadata correctly", () => {
     const { social } = parseHtml(FULL_HTML, "https://example.com/", 1000, 150);
     expect(social.ogTitle).toBe("Título OG");

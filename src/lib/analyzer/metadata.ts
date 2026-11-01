@@ -18,7 +18,16 @@ export function parseMetadata(
   const keywords = getMetaContent($, "keywords");
   const author = getMetaContent($, "author");
   const generator = getMetaContent($, "generator");
-  const charset = $("meta[charset]").attr("charset")?.trim() ?? "";
+  // Charset can be declared either as the short HTML5 form (<meta charset>)
+  // or the legacy form (<meta http-equiv="Content-Type" content="...;
+  // charset=...">) — both are valid and still common in the wild.
+  const charset =
+    $("meta[charset]").attr("charset")?.trim() ||
+    $('meta[http-equiv="Content-Type" i]')
+      .attr("content")
+      ?.match(/charset\s*=\s*([\w-]+)/i)?.[1]
+      .trim() ||
+    "";
 
   // Favicon detection: explicit <link rel="icon"> only. The default
   // `/favicon.ico` fallback (for sites that don't declare a <link>) is
