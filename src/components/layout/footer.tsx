@@ -1,6 +1,6 @@
-import { CodeXmlIcon } from "lucide-react";
+import { CircleUserIcon } from "lucide-react";
 
-const REPO_URL = "https://github.com/kkaua05/meta-lens";
+const GITHUB_PROFILE_URL = "https://github.com/kkaua05";
 
 /** Site footer. */
 export function Footer() {
@@ -14,13 +14,13 @@ export function Footer() {
           </p>
         </div>
         <a
-          href={REPO_URL}
+          href={GITHUB_PROFILE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          <CodeXmlIcon className="size-3.5" />
-          Código-fonte no GitHub
+          <CircleUserIcon className="size-3.5" />
+          github.com/kkaua05
         </a>
       </div>
     </footer>
