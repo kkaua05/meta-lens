@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SearchIcon, Loader2Icon } from "lucide-react";
+import { toast } from "sonner";
+import { SearchIcon, Loader2Icon, HistoryIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { analyzeRequestSchema, type AnalyzeRequest } from "@/schemas/analyze";
+import { useAnalysisHistory } from "@/hooks/use-analysis-history";
 import type { WebsiteAnalysis } from "@/types/analysis";
 
 type FormValues = AnalyzeRequest;
@@ -20,12 +22,22 @@ interface AnalyzerFormProps {
 
 const EXAMPLE_URLS = ["wikipedia.org", "github.com", "nextjs.org"];
 
+function safeHostname(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+
 export function AnalyzerForm({
   onResult,
   onError,
   onLoadingChange,
 }: AnalyzerFormProps) {
   const [loading, setLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const { history, addEntry, clear } = useAnalysisHistory();
 
   const {
     register,
@@ -37,8 +49,22 @@ export function AnalyzerForm({
     defaultValues: { url: "" },
   });
 
-  function fillExample(url: string) {
+  const { ref: registerRef, ...urlField } = register("url");
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  function runAnalysis(url: string) {
     setValue("url", url, { shouldValidate: true });
+    void handleSubmit(onSubmit)();
   }
 
   async function onSubmit(values: FormValues) {
@@ -58,7 +84,18 @@ export function AnalyzerForm({
         return;
       }
 
-      onResult(data as WebsiteAnalysis);
+      const result = data as WebsiteAnalysis;
+      onResult(result);
+      addEntry({
+        url: values.url,
+        finalUrl: result.request.finalUrl,
+        score: result.score.percentage,
+        grade: result.score.grade,
+        analyzedAt: result.request.analyzedAt,
+      });
+      toast.success("Análise concluída", {
+        description: `${result.score.grade} — ${result.score.percentage}% de pontuação`,
+      });
     } catch {
       onError("Erro de conexão. Tente novamente.");
     } finally {
@@ -75,18 +112,27 @@ export function AnalyzerForm({
         noValidate
       >
         <div className="flex-1">
-          <Input
-            type="url"
-            placeholder="https://exemplo.com"
-            aria-label="URL do site"
-            aria-invalid={!!errors.url}
-            disabled={loading}
-            className={cn(
-              "h-12 text-base shadow-sm",
-              errors.url && "border-destructive",
-            )}
-            {...register("url")}
-          />
+          <div className="relative">
+            <Input
+              type="url"
+              placeholder="https://exemplo.com"
+              aria-label="URL do site"
+              aria-invalid={!!errors.url}
+              disabled={loading}
+              className={cn(
+                "h-12 pr-14 text-base shadow-sm",
+                errors.url && "border-destructive",
+              )}
+              {...urlField}
+              ref={(el) => {
+                registerRef(el);
+                inputRef.current = el;
+              }}
+            />
+            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline-block">
+              ⌘K
+            </kbd>
+          </div>
           {errors.url && (
             <p className="mt-1.5 text-sm text-destructive">{errors.url.message}</p>
           )}
@@ -113,13 +159,43 @@ export function AnalyzerForm({
             key={url}
             type="button"
             disabled={loading}
-            onClick={() => fillExample(url)}
+            onClick={() => runAnalysis(url)}
             className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
           >
             {url}
           </button>
         ))}
       </div>
+
+      {history.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="flex items-center gap-1 text-muted-foreground">
+            <HistoryIcon className="size-3.5" />
+            Recentes:
+          </span>
+          {history.map((entry) => (
+            <button
+              key={entry.url}
+              type="button"
+              disabled={loading}
+              onClick={() => runAnalysis(entry.url)}
+              className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+            >
+              {safeHostname(entry.finalUrl)}
+              <span className="ml-1.5 text-muted-foreground/60">{entry.score}%</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={loading}
+            onClick={clear}
+            aria-label="Limpar histórico"
+            className="text-muted-foreground/60 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+          >
+            <XIcon className="size-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
