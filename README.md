@@ -1,11 +1,16 @@
 <div align="center">
 
+<img src=".github/assets/banner.png" alt="MetaLens — website metadata & SEO analyzer" width="100%" />
+
 # 🔍 MetaLens
 
 **A website metadata & SEO analyzer built with Next.js 16, React 19 and TypeScript.**
 
-Paste any public URL and get a **transparent, explainable breakdown** of its metadata, SEO signals, accessibility basics, and technical health — with a weighted score out of 100.
+Paste any public URL and get a **transparent, explainable breakdown** of its metadata, SEO signals, structured data, and technical health — with a weighted score where every single point is explained.
 
+**[🚀 Live Demo](https://meta-lens-alpha.vercel.app)** · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Roadmap](#roadmap)
+
+[![Live Demo](https://img.shields.io/badge/demo-live-success?logo=vercel&logoColor=white)](https://meta-lens-alpha.vercel.app)
 [![CI](https://github.com/kkaua05/meta-lens/actions/workflows/ci.yml/badge.svg)](https://github.com/kkaua05/meta-lens/actions/workflows/ci.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -21,7 +26,23 @@ Paste any public URL and get a **transparent, explainable breakdown** of its met
 
 ---
 
-## ✨ Why this project
+## Table of Contents
+
+- [Why this project](#why-this-project)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [How It Works](#how-it-works)
+- [Getting Started](#getting-started)
+- [Security](#security)
+- [Roadmap](#roadmap)
+- [Author](#author)
+
+---
+
+## Why this project
 
 MetaLens was built as a **portfolio-grade engineering exercise** that goes beyond a simple "fetch and parse" demo. It demonstrates production concerns that matter in real systems:
 
@@ -30,11 +51,18 @@ MetaLens was built as a **portfolio-grade engineering exercise** that goes beyon
 - 🧪 **Testability** — the scoring engine and parsers are **pure functions** with 88 unit tests, plus a Playwright end-to-end suite covering the real user flow against the live pipeline.
 - ⚡ **Serverless-ready** — the entire analysis runs in a single Route Handler with **no filesystem, no WebSockets, no cron, and no global state**, so it deploys to Vercel as-is.
 - 🎨 **Modern DX** — TypeScript strict mode, Tailwind v4, shadcn/ui, React Hook Form + Zod, and a dark/light theme.
-- 🤖 **CI on every push** — GitHub Actions runs lint, typecheck, unit tests, build, and the Playwright e2e suite on a Node 20/24 matrix.
+- 🤖 **CI on every push** — GitHub Actions runs lint, unit tests, build (which includes the full type-check), and the Playwright e2e suite on a Node 20/24 matrix.
+- 🚢 **Deployed and public** — live on Vercel, deployed straight from this repository.
 
 ---
 
-## 🚀 Features
+## Screenshots
+
+> Real screenshots of the running app (hero, a live analysis, dark mode) go here — try the **[live demo](https://meta-lens-alpha.vercel.app)** in the meantime to see it in action.
+
+---
+
+## Features
 
 | Area | What it analyzes |
 |------|------------------|
@@ -51,7 +79,7 @@ MetaLens was built as a **portfolio-grade engineering exercise** that goes beyon
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - [Next.js 16](https://nextjs.org/) — App Router + Route Handlers
 - [React 19](https://react.dev/)
@@ -63,11 +91,12 @@ MetaLens was built as a **portfolio-grade engineering exercise** that goes beyon
 - [React Hook Form](https://react-hook-form.com/) — form state
 - [Vitest](https://vitest.dev/) — unit testing
 - [Playwright](https://playwright.dev/) — end-to-end testing
-- [GitHub Actions](https://github.com/features/actions) — CI (lint, typecheck, unit + e2e tests, build)
+- [GitHub Actions](https://github.com/features/actions) — CI (lint, unit + e2e tests, build)
+- [Vercel](https://vercel.com/) — hosting
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -88,7 +117,7 @@ The analysis runs **entirely server-side** — the browser never fetches the tar
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 e2e/                           # Playwright end-to-end specs
@@ -119,7 +148,7 @@ src/
 
 ---
 
-## 🧠 How It Works
+## How It Works
 
 1. **Normalize** — the submitted URL is trimmed and given an `https://` scheme if missing.
 2. **Validate (SSRF)** — the URL is checked against a blocklist of private IP ranges, reserved hostnames, and non-HTTP(S) protocols.
@@ -133,7 +162,7 @@ Opening the app at `/?url=https://example.com` skips the form and runs the analy
 
 ---
 
-## 🚦 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -173,9 +202,13 @@ npm run test:e2e       # Playwright e2e suite (builds + starts the app automatic
 
 > `npx tsc --noEmit` only works standalone after `next dev`/`next build` has run at least once (Next.js generates ambient types like `LayoutProps` into `.next/types/`); CI relies on `next build`'s own type-check instead.
 
+### Deploy
+
+The project deploys to [Vercel](https://vercel.com/) with zero configuration — no required environment variables (see `.env.example` for optional ones, like pinning the canonical domain via `NEXT_PUBLIC_APP_URL`).
+
 ---
 
-## 🔐 Security
+## Security
 
 - **SSRF protection** — blocks private IPv4/IPv6 ranges, `localhost`, cloud metadata endpoints (e.g. `169.254.169.254`), and non-HTTP(S) protocols. The same protection covers `/robots.txt` fetches and the opt-in deep link check, not just the main page fetch.
 - **DNS re-validation** — resolved addresses are re-checked on every redirect hop.
@@ -186,12 +219,32 @@ npm run test:e2e       # Playwright e2e suite (builds + starts the app automatic
 
 ---
 
-## 📄 Disclaimer
+## Roadmap
+
+Ideas kept out of scope deliberately, each requiring an infrastructure decision rather than a quick addition:
+
+- **Persisted shareable permalinks** — a short link to a *stored* past result (today's `/?url=` re-runs the analysis fresh; a true permalink needs a KV/DB store, e.g. Vercel KV or Upstash Redis).
+- **Compare two sites side by side.**
+- **A documented public API** with its own API keys and rate-limit tier, for other developers to integrate against.
+- **i18n (pt/en)** — the UI is pt-BR only today.
+
+---
+
+## Author
+
+**Kauã** — [GitHub @kkaua05](https://github.com/kkaua05)
+
+<!-- LinkedIn link pending — add once provided -->
+
+
+---
+
+## Disclaimer
 
 MetaLens provides an **estimated** and **transparent** SEO score for educational and informational purposes. It is not affiliated with Google and does not reflect any official search-engine ranking metric.
 
 ---
 
-## 📜 License
+## License
 
 [MIT](./LICENSE)
