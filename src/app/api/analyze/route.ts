@@ -2,10 +2,17 @@ import { NextResponse } from "next/server";
 import { analyzeRequestSchema } from "@/schemas/analyze";
 import { normalizeUrl } from "@/lib/urls";
 import { validateUrlSecurity } from "@/lib/security/url";
-import { fetchPage, FetchError, checkResourceExists } from "@/lib/analyzer/fetch-page";
+import {
+  fetchPage,
+  FetchError,
+  checkResourceExists,
+  fetchTextResource,
+} from "@/lib/analyzer/fetch-page";
 import { parseHtml } from "@/lib/analyzer/parse-html";
+import { parseRobotsTxt } from "@/lib/analyzer/robots";
 import { computeScore } from "@/lib/score";
-import type { SeoAnalysis, WebsiteAnalysis } from "@/types/analysis";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import type { RobotsTxtAnalysis, SeoAnalysis, WebsiteAnalysis } from "@/types/analysis";
 
 /**
  * POST /api/analyze
@@ -17,39 +24,7 @@ import type { SeoAnalysis, WebsiteAnalysis } from "@/types/analysis";
 /** Maximum accepted JSON body size (bytes). */
 const MAX_BODY_BYTES = 16 * 1024; // 16 KB
 
-/**
- * In-memory rate limiter (per serverless instance). Uses a sliding window:
- * each client IP is allowed `RATE_LIMIT_MAX` requests per `RATE_LIMIT_WINDOW_MS`.
- *
- * NOTE: This is best-effort for a single instance. For multi-instance
- * deployments, use a shared store (e.g. Redis/Upstash).
- */
-const RATE_LIMIT_MAX = 10;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-
-const rateLimitHits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const hits = (rateLimitHits.get(ip) ?? []).filter((t) => t > windowStart);
-  if (hits.length >= RATE_LIMIT_MAX) {
-    rateLimitHits.set(ip, hits);
-    return true;
-  }
-  hits.push(now);
-  rateLimitHits.set(ip, hits);
-  return false;
-}
-
-/** Extracts the client IP from common headers (best-effort). */
-function clientIp(request: Request): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
+const rateLimiter = createRateLimiter(10, 60_000);
 
 /** Maps a FetchError code to an HTTP status code. */
 function statusForCode(code: string): number {
@@ -74,7 +49,7 @@ function statusForCode(code: string): number {
 
 export async function POST(request: Request) {
   // Rate limiting (best-effort, per instance).
-  if (isRateLimited(clientIp(request))) {
+  if (rateLimiter.isLimited(clientIp(request))) {
     return NextResponse.json(
       {
         error: "RATE_LIMITED",
@@ -171,7 +146,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { metadata, social, headings, images, links, technical } = analysis;
+  const { metadata, social, headings, images, links, technical, structuredData } = analysis;
 
   // Fallback favicon check: many sites rely on the browser default
   // `/favicon.ico` instead of declaring an explicit <link rel="icon">.
@@ -183,6 +158,29 @@ export async function POST(request: Request) {
       metadata.faviconUrl = faviconUrl;
       technical.hasFavicon = true;
     }
+  }
+
+  // robots.txt check: fetches the site's actual /robots.txt (best-effort,
+  // never fails the analysis) to find real Sitemap: directives and to tell
+  // whether the analyzed page itself is disallowed for generic crawlers.
+  const finalUrlObj = new URL(result.finalUrl);
+  const robotsTxtUrl = new URL("/robots.txt", result.finalUrl).toString();
+  const robotsTxtContent = await fetchTextResource(robotsTxtUrl);
+  const parsedRobots = robotsTxtContent
+    ? parseRobotsTxt(robotsTxtContent, finalUrlObj.pathname + finalUrlObj.search)
+    : { sitemaps: [], isDisallowed: false, disallowedBy: null };
+
+  const robotsTxt: RobotsTxtAnalysis = {
+    fetched: robotsTxtContent !== null,
+    sitemaps: parsedRobots.sitemaps,
+    isDisallowed: parsedRobots.isDisallowed,
+    disallowedBy: parsedRobots.disallowedBy,
+  };
+
+  // A Sitemap: directive in robots.txt is the most common, canonical way
+  // sites declare a sitemap — more so than an HTML <link rel="sitemap">.
+  if (robotsTxt.sitemaps.length > 0) {
+    technical.hasSitemap = true;
   }
 
   const seo: SeoAnalysis = {
@@ -217,6 +215,8 @@ export async function POST(request: Request) {
     images,
     links,
     technical,
+    structuredData,
+    robotsTxt,
     score,
   };
 
