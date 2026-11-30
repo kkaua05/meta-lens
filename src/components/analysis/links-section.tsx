@@ -2,6 +2,7 @@ import { Link2Icon } from "lucide-react";
 import type { LinkAnalysis } from "@/types/analysis";
 import { AuditSection } from "./audit-section";
 import { AuditItem } from "./audit-item";
+import { DeepLinkCheck } from "./deep-link-check";
 
 interface LinksSectionProps {
   links: LinkAnalysis;
@@ -45,6 +46,7 @@ export function LinksSection({ links }: LinksSectionProps) {
             : `${unsafeBlankLinks} link(s) target="_blank" sem rel="noopener" (risco de reverse tabnabbing).`
         }
       />
+      <DeepLinkCheck links={links.sampledLinks} />
     </AuditSection>
   );
 }
