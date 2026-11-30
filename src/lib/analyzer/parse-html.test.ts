@@ -104,6 +104,10 @@ describe("parseHtml", () => {
     expect(links.nofollowLinks).toBe(1);
     expect(links.noopenerLinks).toBe(1);
     expect(links.targetBlankLinks).toBe(1);
+    expect(links.sampledLinks).toEqual([
+      "https://example.com/interno",
+      "https://outro.com/",
+    ]);
   });
 
   it("parses technical signals correctly", () => {
@@ -121,11 +125,21 @@ describe("parseHtml", () => {
     expect(technical.responseTimeMs).toBe(150);
   });
 
+  it("parses structured data (JSON-LD)", () => {
+    const { structuredData } = parseHtml(FULL_HTML, "https://example.com/", 1000, 150);
+    expect(structuredData.count).toBe(1);
+    expect(structuredData.validCount).toBe(1);
+    expect(structuredData.invalidCount).toBe(0);
+    expect(structuredData.types).toEqual([]);
+  });
+
   it("handles an empty document gracefully", () => {
     const result = parseHtml("", "https://example.com/", 0, 0);
     expect(result.metadata.title).toBe("");
     expect(result.headings.h1Count).toBe(0);
     expect(result.images.totalImages).toBe(0);
     expect(result.links.totalLinks).toBe(0);
+    expect(result.links.sampledLinks).toEqual([]);
+    expect(result.structuredData.count).toBe(0);
   });
 });

@@ -5,12 +5,14 @@ import type {
   LinkAnalysis,
   PageMetadata,
   SocialMetadata,
+  StructuredDataAnalysis,
   TechnicalAnalysis,
 } from "@/types/analysis";
 import { parseHeadings } from "./headings";
 import { parseImages } from "./images";
 import { parseLinks } from "./links";
 import { parseMetadata, parseSocialMetadata } from "./metadata";
+import { parseStructuredData } from "./structured-data";
 
 /**
  * HTML parsing utilities built on Cheerio.
@@ -60,6 +62,7 @@ export function parseHtml(
   images: ImageAnalysis;
   links: LinkAnalysis;
   technical: TechnicalAnalysis;
+  structuredData: StructuredDataAnalysis;
 } {
   const $ = cheerio.load(html);
 
@@ -68,6 +71,7 @@ export function parseHtml(
   const headings = parseHeadings($);
   const images = parseImages($);
   const links = parseLinks($, finalUrl);
+  const structuredData = parseStructuredData($);
 
   const technical: TechnicalAnalysis = {
     isHttps: finalUrl.startsWith("https://"),
@@ -77,7 +81,7 @@ export function parseHtml(
     hasRobots: metadata.robots.length > 0,
     hasCanonical: metadata.canonical.length > 0,
     hasLanguage: metadata.language.length > 0,
-    hasStructuredData: $('script[type="application/ld+json"]').length > 0,
+    hasStructuredData: structuredData.count > 0,
     hasSitemap:
       $('link[rel="sitemap"]').length > 0 ||
       $('a[href$="sitemap.xml"]').length > 0,
@@ -85,5 +89,5 @@ export function parseHtml(
     responseTimeMs,
   };
 
-  return { metadata, social, headings, images, links, technical };
+  return { metadata, social, headings, images, links, technical, structuredData };
 }

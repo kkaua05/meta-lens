@@ -1,6 +1,9 @@
 import * as cheerio from "cheerio";
 import type { LinkAnalysis } from "@/types/analysis";
 
+/** Maximum number of links sampled for the opt-in deep broken-link check. */
+const MAX_SAMPLED_LINKS = 25;
+
 /**
  * Parses anchor elements and classifies them as internal/external.
  */
@@ -17,6 +20,10 @@ export function parseLinks(
   let noopenerLinks = 0;
   let targetBlankLinks = 0;
   let brokenLinks = 0;
+
+  const sampledInternal: string[] = [];
+  const sampledExternal: string[] = [];
+  const seen = new Set<string>();
 
   let baseHost: string;
   try {
@@ -42,15 +49,30 @@ export function parseLinks(
 
     try {
       const resolved = new URL(href, finalUrl);
-      if (resolved.hostname.toLowerCase() === baseHost) {
+      const isInternal = resolved.hostname.toLowerCase() === baseHost;
+      if (isInternal) {
         internalLinks += 1;
       } else {
         externalLinks += 1;
+      }
+
+      // Only http(s) links are checkable (mailto:/tel:/javascript: etc. excluded).
+      const absolute = resolved.toString();
+      if (
+        (resolved.protocol === "http:" || resolved.protocol === "https:") &&
+        !seen.has(absolute)
+      ) {
+        seen.add(absolute);
+        (isInternal ? sampledInternal : sampledExternal).push(absolute);
       }
     } catch {
       brokenLinks += 1;
     }
   });
+
+  // Prioritize internal links (more actionable for the site owner) before
+  // filling the remaining sample budget with external ones.
+  const sampledLinks = [...sampledInternal, ...sampledExternal].slice(0, MAX_SAMPLED_LINKS);
 
   return {
     totalLinks,
@@ -60,5 +82,6 @@ export function parseLinks(
     noopenerLinks,
     targetBlankLinks,
     brokenLinks,
+    sampledLinks,
   };
 }
