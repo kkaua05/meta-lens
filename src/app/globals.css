@@ -128,3 +128,31 @@
     @apply font-sans;
   }
 }
+
+/**
+ * Print stylesheet for "Exportar PDF" (window.print()). Forces light,
+ * ink-friendly colors regardless of the active theme, and hides chrome
+ * (header, footer, the form, export controls) marked with
+ * `data-print-hide`, leaving only the analysis report.
+ */
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
