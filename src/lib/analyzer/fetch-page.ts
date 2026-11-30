@@ -364,3 +364,70 @@ export async function checkResourceExists(
     return false;
   }
 }
+
+/**
+ * Fetches a small text resource (e.g. `/robots.txt`) through the same
+ * SSRF-protected, DNS-pinned path as `fetchPage`, decoded as UTF-8 (the
+ * encoding robots.txt is specified to use). Returns `null` on *any* failure
+ * (invalid/private URL, DNS error, timeout, non-2xx status, oversized body)
+ * — this is a best-effort enhancement and must never fail the main analysis.
+ */
+export async function fetchTextResource(
+  url: string,
+  options: { timeoutMs?: number; maxSizeBytes?: number } = {},
+): Promise<string | null> {
+  const timeoutMs = options.timeoutMs ?? 5000;
+  const maxSizeBytes = options.maxSizeBytes ?? 100 * 1024; // 100KB
+
+  try {
+    const validation = validateUrlSecurity(url);
+    if (!validation.ok) return null;
+
+    const parsed = new URL(url);
+    const ip = await resolveAndValidate(parsed.hostname.toLowerCase());
+    const { statusCode, body } = await requestWithPinnedDns(
+      parsed,
+      ip,
+      timeoutMs,
+      maxSizeBytes,
+      "GET",
+    );
+    if (statusCode < 200 || statusCode >= 300) return null;
+    return body.toString("utf-8");
+  } catch {
+    return null;
+  }
+}
+
+/** The outcome of checking a single link's reachability. */
+export interface LinkHealth {
+  url: string;
+  ok: boolean;
+  status?: number;
+  error?: string;
+}
+
+/**
+ * Checks a single link's reachability with a `HEAD` request through the same
+ * SSRF-protected, DNS-pinned path as `fetchPage`. Used by the opt-in "deep"
+ * broken-link check — never throws, so one bad link can't abort the batch.
+ */
+export async function checkLinkHealth(url: string, timeoutMs = 6000): Promise<LinkHealth> {
+  try {
+    const validation = validateUrlSecurity(url);
+    if (!validation.ok) {
+      return { url, ok: false, error: "URL não permitida." };
+    }
+
+    const parsed = new URL(url);
+    const ip = await resolveAndValidate(parsed.hostname.toLowerCase());
+    const { statusCode } = await requestWithPinnedDns(parsed, ip, timeoutMs, 1024, "HEAD");
+    return { url, ok: statusCode >= 200 && statusCode < 400, status: statusCode };
+  } catch (err) {
+    return {
+      url,
+      ok: false,
+      error: err instanceof FetchError ? err.message : "Falha ao conectar.",
+    };
+  }
+}
