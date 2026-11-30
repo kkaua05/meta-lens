@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   SearchIcon,
   AlertTriangleIcon,
@@ -13,6 +13,7 @@ import { AnalyzerLoading } from "@/components/analyzer/analyzer-loading";
 import { AnalysisResult } from "@/components/analysis/analysis-result";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { WebsiteAnalysis } from "@/types/analysis";
 
 const FEATURES = [
@@ -52,7 +53,7 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-12 sm:py-16 lg:py-20">
-      <section className="flex w-full flex-col items-center gap-5 text-center">
+      <section data-print-hide className="flex w-full flex-col items-center gap-5 text-center">
         <Badge variant="secondary" className="gap-1.5 px-3 py-1">
           <span className="size-1.5 rounded-full bg-primary" />
           Grátis, sem cadastro
@@ -71,12 +72,24 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="mt-10 w-full max-w-2xl">
-        <AnalyzerForm
-          onResult={handleResult}
-          onError={handleError}
-          onLoadingChange={setLoading}
-        />
+      <section data-print-hide className="mt-10 w-full max-w-2xl">
+        <Suspense
+          fallback={
+            <div className="flex w-full flex-col gap-3">
+              <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start">
+                <Skeleton className="h-12 flex-1" />
+                <Skeleton className="h-12 w-full sm:w-32" />
+              </div>
+              <Skeleton className="h-5 w-48" />
+            </div>
+          }
+        >
+          <AnalyzerForm
+            onResult={handleResult}
+            onError={handleError}
+            onLoadingChange={setLoading}
+          />
+        </Suspense>
         {error && (
           <Alert variant="destructive" className="mt-4">
             <AlertTriangleIcon />

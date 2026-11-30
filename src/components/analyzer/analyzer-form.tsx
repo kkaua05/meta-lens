@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { SearchIcon, Loader2Icon, HistoryIcon, XIcon } from "lucide-react";
@@ -37,7 +38,9 @@ export function AnalyzerForm({
 }: AnalyzerFormProps) {
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const autoAnalyzedRef = useRef(false);
   const { history, addEntry, clear } = useAnalysisHistory();
+  const searchParams = useSearchParams();
 
   const {
     register,
@@ -60,6 +63,18 @@ export function AnalyzerForm({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Auto-analyze when the page is opened with ?url=... (e.g. a shared link).
+  // The ref guard prevents a duplicate request under React Strict Mode's
+  // double-invoked effects in development.
+  useEffect(() => {
+    const url = searchParams.get("url");
+    if (url && !autoAnalyzedRef.current) {
+      autoAnalyzedRef.current = true;
+      runAnalysis(url);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per mount for the initial query param; runAnalysis/searchParams intentionally excluded
   }, []);
 
   function runAnalysis(url: string) {
