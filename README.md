@@ -164,12 +164,14 @@ npm run start
 
 ```bash
 npm run lint           # ESLint
-npx tsc --noEmit       # Typecheck
+npm run build          # Also runs the full TypeScript type-check
 npm run test           # Vitest (run once)
 npm run test:watch     # watch mode
 npm run test:coverage  # coverage report
 npm run test:e2e       # Playwright e2e suite (builds + starts the app automatically)
 ```
+
+> `npx tsc --noEmit` only works standalone after `next dev`/`next build` has run at least once (Next.js generates ambient types like `LayoutProps` into `.next/types/`); CI relies on `next build`'s own type-check instead.
 
 ---
 

@@ -34,13 +34,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Typecheck
-        run: npx tsc --noEmit
-
       - name: Unit tests
         run: npm test
 
-      - name: Build
+      # `next build` runs the full TypeScript type-check itself. A standalone
+      # `tsc --noEmit` step before this point would fail on a fresh checkout:
+      # Next.js only generates its ambient types (e.g. `LayoutProps`) into
+      # `.next/types/` as part of `next dev`/`next build`.
+      - name: Build (includes typecheck)
         run: npm run build
 
   e2e:
