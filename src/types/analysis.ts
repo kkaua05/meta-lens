@@ -143,6 +143,36 @@ export interface LinkAnalysis {
   targetBlankLinks: number;
   /** Number of links with an empty or missing `href`. */
   brokenLinks: number;
+  /**
+   * A sample of resolved, absolute link URLs (deduplicated, internal links
+   * first), capped for the opt-in deep broken-link check. Excludes
+   * non-http(s) schemes (`mailto:`, `tel:`, `javascript:`, etc).
+   */
+  sampledLinks: string[];
+}
+
+/** Analysis of JSON-LD structured data (schema.org) blocks on the page. */
+export interface StructuredDataAnalysis {
+  /** Total number of `<script type="application/ld+json">` blocks found. */
+  count: number;
+  /** Number of blocks that contain valid, parseable JSON. */
+  validCount: number;
+  /** Number of blocks that are empty or contain invalid JSON. */
+  invalidCount: number;
+  /** Unique schema.org `@type` values declared (from valid blocks, including `@graph`), sorted alphabetically. */
+  types: string[];
+}
+
+/** Analysis of the site's actual `/robots.txt` file (best-effort; never blocks the main analysis). */
+export interface RobotsTxtAnalysis {
+  /** Whether `/robots.txt` was successfully fetched (a 404/network failure yields `false`, not an error). */
+  fetched: boolean;
+  /** `Sitemap:` directives declared in robots.txt (absolute URLs), deduplicated. */
+  sitemaps: string[];
+  /** Whether the analyzed page's own path is disallowed for the `*` user-agent group. */
+  isDisallowed: boolean;
+  /** The `Disallow` rule that matched, if `isDisallowed` is true. */
+  disallowedBy: string | null;
 }
 
 /** Technical analysis results. */
@@ -219,6 +249,10 @@ export interface WebsiteAnalysis {
   links: LinkAnalysis;
   /** Technical analysis. */
   technical: TechnicalAnalysis;
+  /** JSON-LD structured data analysis. */
+  structuredData: StructuredDataAnalysis;
+  /** Analysis of the site's `/robots.txt` file. */
+  robotsTxt: RobotsTxtAnalysis;
   /** The overall score. */
   score: ScoreResult;
 }
