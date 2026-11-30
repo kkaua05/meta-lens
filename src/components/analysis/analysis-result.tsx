@@ -1,6 +1,7 @@
 import type { WebsiteAnalysis } from "@/types/analysis";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { ExportActions } from "./export-actions";
 import { GeneralOverview } from "./general-overview";
 import { ScoreCard } from "./score-card";
 import { SocialPreview } from "./social-preview";
@@ -19,6 +20,10 @@ interface AnalysisResultProps {
 export function AnalysisResult({ result }: AnalysisResultProps) {
   return (
     <div className="mt-10 grid w-full gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <div className="flex justify-end">
+        <ExportActions result={result} />
+      </div>
+
       <Card>
         <CardContent className="flex flex-col items-center gap-6 lg:flex-row lg:items-stretch">
           <div className="flex shrink-0 items-center justify-center lg:pr-6">
@@ -40,7 +45,11 @@ export function AnalysisResult({ result }: AnalysisResultProps) {
         <StructureSection headings={result.headings} />
         <ImagesSection images={result.images} />
         <LinksSection links={result.links} />
-        <TechnicalSection technical={result.technical} />
+        <TechnicalSection
+          technical={result.technical}
+          structuredData={result.structuredData}
+          robotsTxt={result.robotsTxt}
+        />
       </div>
     </div>
   );

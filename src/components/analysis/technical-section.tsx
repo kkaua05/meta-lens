@@ -1,10 +1,12 @@
 import { WrenchIcon } from "lucide-react";
-import type { TechnicalAnalysis } from "@/types/analysis";
+import type { RobotsTxtAnalysis, StructuredDataAnalysis, TechnicalAnalysis } from "@/types/analysis";
 import { AuditSection } from "./audit-section";
 import { AuditItem } from "./audit-item";
 
 interface TechnicalSectionProps {
   technical: TechnicalAnalysis;
+  structuredData: StructuredDataAnalysis;
+  robotsTxt: RobotsTxtAnalysis;
 }
 
 function formatBytes(bytes: number): string {
@@ -20,8 +22,32 @@ function htmlSizeStatus(bytes: number): "pass" | "warn" | "fail" {
   return "fail";
 }
 
-/** Technical signals: HTTPS, favicon, charset, robots, structured data, sitemap. */
-export function TechnicalSection({ technical }: TechnicalSectionProps) {
+function structuredDataDetail(structuredData: StructuredDataAnalysis): string {
+  if (structuredData.count === 0) return "Nenhum dado estruturado encontrado.";
+  const parts: string[] = [];
+  if (structuredData.types.length > 0) {
+    parts.push(structuredData.types.join(", "));
+  } else {
+    parts.push(`${structuredData.validCount} bloco(s) sem @type declarado`);
+  }
+  if (structuredData.invalidCount > 0) {
+    parts.push(`${structuredData.invalidCount} bloco(s) com JSON inválido`);
+  }
+  return parts.join(" — ");
+}
+
+function robotsTxtDetail(robotsTxt: RobotsTxtAnalysis): string {
+  if (!robotsTxt.fetched) return "Não encontrado em /robots.txt.";
+  if (robotsTxt.isDisallowed) {
+    return `Esta página está bloqueada por "Disallow: ${robotsTxt.disallowedBy}".`;
+  }
+  return "Presente — esta página não está bloqueada.";
+}
+
+/** Technical signals: HTTPS, favicon, charset, robots.txt, structured data, sitemap. */
+export function TechnicalSection({ technical, structuredData, robotsTxt }: TechnicalSectionProps) {
+  const hasSitemapReference = technical.hasSitemap || robotsTxt.sitemaps.length > 0;
+
   return (
     <AuditSection
       title="Técnico"
@@ -44,23 +70,30 @@ export function TechnicalSection({ technical }: TechnicalSectionProps) {
         detail={technical.hasCharset ? "Codificação declarada." : "Codificação não declarada."}
       />
       <AuditItem
-        label="robots.txt"
+        label="Meta robots"
         status={technical.hasRobots ? "pass" : "warn"}
         detail={technical.hasRobots ? "Meta robots presente." : "Meta robots ausente."}
       />
       <AuditItem
+        label="robots.txt"
+        status={robotsTxt.fetched ? (robotsTxt.isDisallowed ? "fail" : "pass") : "warn"}
+        detail={robotsTxtDetail(robotsTxt)}
+      />
+      <AuditItem
         label="Dados estruturados"
-        status={technical.hasStructuredData ? "pass" : "warn"}
-        detail={
-          technical.hasStructuredData
-            ? "JSON-LD ou microdados presentes."
-            : "Nenhum dado estruturado encontrado."
-        }
+        status={structuredData.count > 0 ? "pass" : "warn"}
+        detail={structuredDataDetail(structuredData)}
       />
       <AuditItem
         label="Sitemap"
-        status={technical.hasSitemap ? "pass" : "warn"}
-        detail={technical.hasSitemap ? "Referência a sitemap encontrada." : "Sitemap não referenciado."}
+        status={hasSitemapReference ? "pass" : "warn"}
+        detail={
+          robotsTxt.sitemaps.length > 0
+            ? robotsTxt.sitemaps.join(", ")
+            : hasSitemapReference
+              ? "Referência a sitemap encontrada."
+              : "Sitemap não referenciado."
+        }
       />
       <AuditItem
         label="Tamanho do HTML"
