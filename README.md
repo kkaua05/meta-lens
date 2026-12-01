@@ -58,7 +58,19 @@ MetaLens was built as a **portfolio-grade engineering exercise** that goes beyon
 
 ## Screenshots
 
-> Real screenshots of the running app (hero, a live analysis, dark mode) go here — try the **[live demo](https://meta-lens-alpha.vercel.app)** in the meantime to see it in action.
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/screenshot-home.png" alt="MetaLens home screen, dark mode" width="100%" /></td>
+    <td width="50%"><img src=".github/assets/screenshot-light.png" alt="MetaLens home screen, light mode" width="100%" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home — dark mode</sub></td>
+    <td align="center"><sub>Home — light mode</sub></td>
+  </tr>
+</table>
+
+<img src=".github/assets/screenshot-result.png" alt="MetaLens analysis result: score, request info, and export actions" width="100%" />
+<p align="center"><sub>A real analysis result — transparent score, metadata, and every audit section below the fold.</sub></p>
 
 ---
 
